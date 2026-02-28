@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>assistant MD2</title>
+<meta name="theme-color" content="#060610">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MD2">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&display=swap');
+:root {
+  --bg:#060610;--surface:rgba(255,255,255,0.04);--surface-hover:rgba(255,255,255,0.07);
+  --border:rgba(255,255,255,0.08);--accent:#7c6af7;--accent2:#f76a8a;--accent3:#6af7d4;
+  --text:#f0f0ff;--muted:rgba(255,255,255,0.4);--pro:#4ade80;--con:#f87171;--neutral:#fbbf24;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Tajawal',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+.bg-canvas{position:fixed;inset:0;z-index:0;overflow:hidden}
+.orb{position:absolute;border-radius:50%;filter:blur(100px);animation:drift 20s ease-in-out infinite}
+.orb-1{width:700px;height:700px;background:radial-gradient(circle,#7c6af740,transparent 70%);top:-20%;right:-15%}
+.orb-2{width:500px;height:500px;background:radial-gradient(circle,#f76a8a30,transparent 70%);bottom:-10%;left:-10%;animation-delay:-7s}
+.orb-3{width:400px;height:400px;background:radial-gradient(circle,#6af7d420,transparent 70%);top:40%;left:30%;animation-delay:-14s}
+@keyframes drift{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(30px,-40px) scale(1.05)}66%{transform:translate(-20px,20px) scale(.95)}}
+.grid-overlay{position:fixed;inset:0;background-image:linear-gradient(rgba(124,106,247,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(124,106,247,.03) 1px,transparent 1px);background-size:60px 60px;z-index:0}
+.container{max-width:820px;margin:0 auto;padding:36px 18px 80px;position:relative;z-index:1}
+
+/* HEADER */
+header{text-align:center;margin-bottom:32px;animation:fadeDown .8s ease}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-30px)}to{opacity:1;transform:translateY(0)}}
+.logo-wrap{position:relative;display:inline-block;margin-bottom:16px}
+.logo-glow{position:absolute;inset:-15px;border-radius:50%;background:radial-gradient(circle,rgba(124,106,247,.25),transparent 70%);animation:pulse 3s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.6;transform:scale(1)}50%{opacity:1;transform:scale(1.1)}}
+.logo-ring{width:90px;height:90px;border-radius:50%;background:conic-gradient(var(--accent),var(--accent2),var(--accent3),var(--accent));padding:3px;display:inline-flex;animation:rotateBorder 6s linear infinite}
+@keyframes rotateBorder{to{filter:hue-rotate(360deg)}}
+.logo-inner{width:100%;height:100%;border-radius:50%;background:#0c0c18;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:10px}
+.logo-inner img{width:100%;height:100%;object-fit:contain;border-radius:50%}
+.app-title{font-size:2.2rem;font-weight:900;background:linear-gradient(135deg,#fff 20%,var(--accent) 60%,var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:6px}
+.app-subtitle{font-size:.9rem;color:var(--muted)}
+.header-line{width:70px;height:2px;background:linear-gradient(90deg,var(--accent),var(--accent2));margin:12px auto 0;border-radius:2px}
+
+/* TABS */
+.tabs{display:flex;gap:6px;margin-bottom:24px;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:5px}
+.tab{flex:1;padding:11px 6px;border:none;background:none;color:var(--muted);font-family:'Tajawal',sans-serif;font-size:.85rem;font-weight:700;border-radius:13px;cursor:pointer;transition:all .3s;display:flex;align-items:center;justify-content:center;gap:5px}
+.tab:hover{color:var(--text)}
+.tab.active{background:linear-gradient(135deg,var(--accent),#9b8df8);color:white;box-shadow:0 4px 20px rgba(124,106,247,.4)}
+.tab-icon{font-size:1rem}
+.tab-content{display:none;animation:fadeUp .4s ease}
+.tab-content.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+
+/* GLASS */
+.glass{background:var(--surface);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:22px;padding:22px 26px;margin-bottom:14px;transition:all .35s ease}
+.glass:hover{background:var(--surface-hover);border-color:rgba(124,106,247,.25);box-shadow:0 8px 40px rgba(124,106,247,.1)}
+.field-label{display:flex;align-items:center;gap:8px;font-size:.76rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:12px}
+textarea,select{width:100%;background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:12px;padding:13px 16px;color:var(--text);font-family:'Tajawal',sans-serif;font-size:.97rem;line-height:1.7;outline:none;resize:none;direction:rtl;transition:all .3s}
+textarea{min-height:100px}
+textarea::placeholder{color:rgba(255,255,255,.2)}
+textarea:focus,select:focus{border-color:var(--accent);background:rgba(124,106,247,.05);box-shadow:0 0 0 4px rgba(124,106,247,.1)}
+select{cursor:pointer;appearance:none}
+select option{background:#1a1a2e;color:var(--text)}
+
+/* MODES */
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mode{background:rgba(0,0,0,.3);border:1.5px solid var(--border);border-radius:14px;padding:14px;cursor:pointer;transition:all .25s;text-align:center}
+.mode:hover{transform:translateY(-2px);border-color:rgba(124,106,247,.4)}
+.mode.selected{border-color:var(--accent);background:rgba(124,106,247,.12);box-shadow:0 0 20px rgba(124,106,247,.2)}
+.mode-icon{font-size:1.7rem;margin-bottom:5px}
+.mode-name{font-size:.88rem;font-weight:700}
+.mode-desc{font-size:.7rem;color:var(--muted);margin-top:2px}
+.mode.selected .mode-name{color:#c4b5fd}
+
+/* BUTTONS */
+.main-btn{width:100%;padding:16px;background:linear-gradient(135deg,var(--accent) 0%,#9b8df8 50%,var(--accent2) 100%);border:none;border-radius:16px;color:white;font-family:'Tajawal',sans-serif;font-size:1.05rem;font-weight:800;cursor:pointer;transition:all .3s;margin-bottom:4px}
+.main-btn:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 14px 40px rgba(124,106,247,.5)}
+.main-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.spinner{display:inline-block;width:15px;height:15px;border:2px solid rgba(255,255,255,.3);border-top-color:white;border-radius:50%;animation:spin .7s linear infinite;margin-left:8px;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ===== DECISIONS ===== */
+.result-wrap{margin-top:18px;animation:fadeUp .5s ease}
+.result-top{background:var(--surface);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:22px;overflow:hidden;margin-bottom:14px}
+.result-banner{padding:22px 26px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}
+.result-banner.yes{background:linear-gradient(135deg,rgba(74,222,128,.1),rgba(74,222,128,.03));border-bottom:1px solid rgba(74,222,128,.2)}
+.result-banner.no{background:linear-gradient(135deg,rgba(248,113,113,.1),rgba(248,113,113,.03));border-bottom:1px solid rgba(248,113,113,.2)}
+.result-banner.maybe{background:linear-gradient(135deg,rgba(251,191,36,.1),rgba(251,191,36,.03));border-bottom:1px solid rgba(251,191,36,.2)}
+.verdict-badge{display:flex;align-items:center;gap:10px}
+.verdict-icon{font-size:2rem}
+.verdict-text h3{font-size:1.3rem;font-weight:900}
+.verdict-text p{font-size:.8rem;color:var(--muted);margin-top:2px}
+.verdict-text h3.yes{color:var(--pro)}.verdict-text h3.no{color:var(--con)}.verdict-text h3.maybe{color:var(--neutral)}
+.score-ring-wrap{display:flex;flex-direction:column;align-items:center;gap:3px}
+.score-ring-label{font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.score-ring{width:60px;height:60px;position:relative}
+.score-ring svg{transform:rotate(-90deg)}
+.score-ring-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.95rem;font-weight:900}
+.score-bar-section{padding:16px 26px;border-bottom:1px solid var(--border)}
+.bar-track{height:6px;background:rgba(255,255,255,.06);border-radius:10px;overflow:hidden}
+.bar-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,var(--con) 0%,var(--neutral) 50%,var(--pro) 100%);transition:width 1.2s cubic-bezier(.4,0,.2,1)}
+.bar-ticks{display:flex;justify-content:space-between;margin-top:5px}
+.bar-ticks span{font-size:.66rem;color:var(--muted)}
+.points-section{padding:18px 26px}
+.points-section+.points-section{border-top:1px solid var(--border)}
+.section-head{display:flex;align-items:center;gap:7px;font-size:.71rem;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px}
+.section-head.pros{color:var(--pro)}.section-head.cons{color:var(--con)}.section-head.notes{color:var(--neutral)}
+.point-pill{display:flex;align-items:flex-start;gap:10px;padding:9px 13px;border-radius:10px;margin-bottom:6px;font-size:.9rem;line-height:1.6;transition:transform .2s}
+.point-pill:hover{transform:translateX(-3px)}
+.point-pill.pro{background:rgba(74,222,128,.07);border:1px solid rgba(74,222,128,.15)}
+.point-pill.con{background:rgba(248,113,113,.07);border:1px solid rgba(248,113,113,.15)}
+.point-pill.note{background:rgba(251,191,36,.07);border:1px solid rgba(251,191,36,.15)}
+.pill-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:8px}
+.pro .pill-dot{background:var(--pro);box-shadow:0 0 6px var(--pro)}.con .pill-dot{background:var(--con);box-shadow:0 0 6px var(--con)}.note .pill-dot{background:var(--neutral);box-shadow:0 0 6px var(--neutral)}
+.rec-card{background:var(--surface);backdrop-filter:blur(20px);border:1px solid rgba(124,106,247,.25);border-radius:22px;padding:22px 26px;margin-bottom:14px;position:relative;overflow:hidden}
+.rec-card::before{content:'';position:absolute;top:0;right:0;width:160px;height:160px;background:radial-gradient(circle,rgba(124,106,247,.1),transparent 70%);pointer-events:none}
+.rec-label{display:flex;align-items:center;gap:7px;font-size:.71rem;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--accent);margin-bottom:10px}
+.rec-text{font-size:.95rem;line-height:1.9;color:rgba(255,255,255,.85)}
+
+/* ===== GOALS ===== */
+.goal-category{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.cat-btn{background:rgba(0,0,0,.3);border:1.5px solid var(--border);border-radius:13px;padding:13px 8px;cursor:pointer;transition:all .25s;text-align:center;font-family:'Tajawal',sans-serif;color:var(--text)}
+.cat-btn:hover{transform:translateY(-2px);border-color:rgba(124,106,247,.4)}
+.cat-btn.selected{border-color:var(--accent3);background:rgba(106,247,212,.1);box-shadow:0 0 15px rgba(106,247,212,.15)}
+.cat-btn .cat-icon{font-size:1.5rem;margin-bottom:5px}
+.cat-btn .cat-name{font-size:.78rem;font-weight:700}
+.cat-btn.selected .cat-name{color:var(--accent3)}
+.plan-wrap{margin-top:18px;animation:fadeUp .5s ease}
+.plan-header{background:linear-gradient(135deg,rgba(106,247,212,.08),rgba(124,106,247,.05));border:1px solid rgba(106,247,212,.2);border-radius:22px;padding:22px 26px;margin-bottom:14px}
+.plan-goal-title{font-size:1.2rem;font-weight:900;margin-bottom:5px}
+.plan-meta{font-size:.82rem;color:var(--muted)}
+.plan-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.stat-box{background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:13px;padding:12px;text-align:center}
+.stat-num{font-size:1.5rem;font-weight:900;background:linear-gradient(135deg,var(--accent3),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat-label{font-size:.68rem;color:var(--muted);margin-top:2px}
+.weeks-grid{display:flex;flex-direction:column;gap:10px}
+.phase-block{background:var(--surface);border:1px solid var(--border);border-radius:18px;overflow:hidden}
+.phase-header{padding:14px 20px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:background .2s}
+.phase-header:hover{background:var(--surface-hover)}
+.phase-badge{padding:3px 12px;border-radius:50px;font-size:.7rem;font-weight:700}
+.phase-1 .phase-badge{background:rgba(251,191,36,.15);color:var(--neutral);border:1px solid rgba(251,191,36,.3)}
+.phase-2 .phase-badge{background:rgba(124,106,247,.15);color:#c4b5fd;border:1px solid rgba(124,106,247,.3)}
+.phase-3 .phase-badge{background:rgba(74,222,128,.15);color:var(--pro);border:1px solid rgba(74,222,128,.3)}
+.phase-title{font-size:.95rem;font-weight:800;flex:1}
+.phase-chevron{font-size:.75rem;color:var(--muted);transition:transform .3s}
+.phase-block.open .phase-chevron{transform:rotate(180deg)}
+.phase-weeks{display:none;padding:0 20px 14px}
+.phase-block.open .phase-weeks{display:block}
+.week-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);align-items:flex-start}
+.week-item:last-child{border-bottom:none}
+.week-num{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:900;flex-shrink:0;margin-top:2px}
+.phase-1 .week-num{background:rgba(251,191,36,.15);color:var(--neutral)}
+.phase-2 .week-num{background:rgba(124,106,247,.15);color:#c4b5fd}
+.phase-3 .week-num{background:rgba(74,222,128,.15);color:var(--pro)}
+.week-content{flex:1}
+.week-title{font-size:.92rem;font-weight:700;margin-bottom:3px}
+.week-desc{font-size:.82rem;color:rgba(255,255,255,.62);line-height:1.6}
+.week-tasks{margin-top:7px;display:flex;flex-direction:column;gap:3px}
+.week-task{font-size:.8rem;color:rgba(255,255,255,.5)}
+.week-task::before{content:'• ';color:var(--accent)}
+.week-check{width:20px;height:20px;border-radius:6px;border:2px solid var(--border);background:none;cursor:pointer;flex-shrink:0;transition:all .2s;margin-top:3px;appearance:none;-webkit-appearance:none}
+.week-check:checked{background:var(--accent);border-color:var(--accent);background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 12 10' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 5L4.5 8.5L11 1.5' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:center;background-size:70%}
+.progress-section{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:18px 22px;margin-bottom:14px}
+.progress-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.progress-title{font-size:.75rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:1px}
+.progress-pct{font-size:1.1rem;font-weight:900}
+.prog-track{height:7px;background:rgba(255,255,255,.06);border-radius:10px;overflow:hidden}
+.prog-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,var(--accent),var(--accent3));transition:width .6s ease}
+
+/* ===== WEEKLY PLANNER ===== */
+.days-grid{display:flex;flex-direction:column;gap:10px}
+.day-card{background:var(--surface);border:1px solid var(--border);border-radius:18px;overflow:hidden;transition:all .3s}
+.day-card:hover{border-color:rgba(124,106,247,.25)}
+.day-card.today{border-color:rgba(106,247,212,.35);box-shadow:0 0 20px rgba(106,247,212,.1)}
+.day-header{padding:14px 20px;display:flex;align-items:center;gap:12px;cursor:pointer}
+.day-icon{font-size:1.5rem}
+.day-info{flex:1}
+.day-name{font-size:1rem;font-weight:800}
+.day-hint{font-size:.75rem;color:var(--muted);margin-top:1px}
+.today-badge{padding:3px 10px;border-radius:50px;font-size:.65rem;font-weight:700;background:rgba(106,247,212,.15);color:var(--accent3);border:1px solid rgba(106,247,212,.3)}
+.day-preview{font-size:.78rem;color:var(--muted);max-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.day-body{display:none;padding:0 20px 16px}
+.day-card.open .day-body{display:block}
+.day-textarea{min-height:80px;margin-bottom:10px;font-size:.9rem}
+.save-day-btn{width:100%;padding:10px;background:rgba(124,106,247,.15);border:1px solid rgba(124,106,247,.3);border-radius:10px;color:#c4b5fd;font-family:'Tajawal',sans-serif;font-size:.88rem;font-weight:700;cursor:pointer;transition:all .25s}
+.save-day-btn:hover{background:rgba(124,106,247,.25)}
+.saved-ok{font-size:.78rem;color:var(--accent3);margin-top:5px;display:none;text-align:center}
+
+/* Focus button */
+.focus-section{margin-top:6px}
+.focus-btn{width:100%;padding:17px;background:linear-gradient(135deg,#f76a8a,#ff9a5c);border:none;border-radius:16px;color:white;font-family:'Tajawal',sans-serif;font-size:1.05rem;font-weight:800;cursor:pointer;transition:all .3s;display:flex;align-items:center;justify-content:center;gap:10px}
+.focus-btn:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 14px 40px rgba(247,106,138,.5)}
+.focus-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+/* Focus result */
+.focus-result{margin-top:16px;animation:fadeUp .5s ease;display:none}
+.focus-card{background:linear-gradient(135deg,rgba(247,106,138,.08),rgba(255,154,92,.05));border:1px solid rgba(247,106,138,.25);border-radius:22px;padding:24px 26px}
+.focus-header{display:flex;align-items:center;gap:10px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,.07)}
+.focus-title{font-size:1.2rem;font-weight:900}
+.focus-emoji{font-size:2rem}
+.focus-action{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-radius:12px;margin-bottom:8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);transition:transform .2s}
+.focus-action:hover{transform:translateX(-3px)}
+.action-num{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--accent2),#ff9a5c);display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:900;flex-shrink:0;margin-top:2px}
+.action-text{font-size:.92rem;line-height:1.7;color:rgba(255,255,255,.88)}
+.action-text strong{color:white;display:block;margin-bottom:2px;font-size:.95rem}
+.focus-motivation{background:rgba(124,106,247,.1);border:1px solid rgba(124,106,247,.2);border-radius:12px;padding:14px 16px;margin-top:14px;font-size:.9rem;line-height:1.8;color:rgba(255,255,255,.8);text-align:center;font-style:italic}
+
+/* HISTORY */
+.history-wrap{margin-top:24px}
+.history-title{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:8px}
+.h-item{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:11px 15px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;transition:all .25s;margin-bottom:7px}
+.h-item:hover{background:var(--surface-hover);border-color:rgba(124,106,247,.25);transform:translateX(-3px)}
+.h-left{flex:1;min-width:0}
+.h-q{font-size:.88rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.h-date{font-size:.7rem;color:var(--muted);margin-top:2px}
+.h-badge{padding:3px 10px;border-radius:50px;font-size:.68rem;font-weight:700;flex-shrink:0}
+.h-badge.yes{background:rgba(74,222,128,.12);color:var(--pro);border:1px solid rgba(74,222,128,.2)}
+.h-badge.no{background:rgba(248,113,113,.12);color:var(--con);border:1px solid rgba(248,113,113,.2)}
+.h-badge.maybe{background:rgba(251,191,36,.12);color:var(--neutral);border:1px solid rgba(251,191,36,.2)}
+.error-box{background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.25);border-radius:12px;padding:13px 17px;color:var(--con);margin-top:12px;font-size:.86rem;display:none}
+.footer{text-align:center;margin-top:50px;padding-top:18px;border-top:1px solid var(--border);color:var(--muted);font-size:.76rem}
+
+@media(max-width:600px){
+  .container{padding:24px 12px 60px}
+  .app-title{font-size:1.8rem}
+  .result-banner{flex-direction:column}
+  .tab{font-size:.75rem}
+}
+</style>
+</head>
+<body>
+<div class="bg-canvas">
+  <div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div>
+</div>
+<div class="grid-overlay"></div>
+
+<div class="container">
+  <header>
+    <div class="logo-wrap">
+      <div class="logo-glow"></div>
+      <div class="logo-ring">
+        <div class="logo-inner">
+          <img src="/mnt/user-data/uploads/1000107316.png" alt="MD2" onerror="this.parentNode.innerHTML='<span style=\'font-size:1.6rem;font-weight:900;color:#7c6af7\'>MD2</span>'">
+        </div>
+      </div>
+    </div>
+    <h1 class="app-title">assistant MD2</h1>
+    <p class="app-subtitle">مساعدك الذكي للقرارات والأهداف وتنظيم أسبوعك</p>
+    <div class="header-line"></div>
+  </header>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('decisions')"><span class="tab-icon">⚖️</span>القرارات</button>
+    <button class="tab" onclick="switchTab('goals')"><span class="tab-icon">🎯</span>الأهداف</button>
+    <button class="tab" onclick="switchTab('week')"><span class="tab-icon">📅</span>أسبوعي</button>
+  </div>
+
+  <!-- ===== TAB 1: DECISIONS ===== -->
+  <div class="tab-content active" id="tab-decisions">
+    <div class="glass">
+      <div class="field-label">✍️ القرار أو المشكلة</div>
+      <textarea id="question" placeholder="مثال: هل أقبل عرض العمل الجديد في مدينة أخرى؟"></textarea>
+    </div>
+    <div class="glass">
+      <div class="field-label">📋 السياق <span style="font-size:.68rem;color:var(--muted);text-transform:none;letter-spacing:0;font-weight:400">(اختياري)</span></div>
+      <textarea style="min-height:70px" id="context" placeholder="أضف تفاصيل: وضعك الحالي، قيودك، أولوياتك..."></textarea>
+    </div>
+    <div class="glass">
+      <div class="field-label">🎯 نوع التحليل</div>
+      <div class="modes">
+        <div class="mode selected" data-mode="balanced" onclick="selectMode(this)"><div class="mode-icon">⚖️</div><div class="mode-name">متوازن</div><div class="mode-desc">إيجابيات وسلبيات</div></div>
+        <div class="mode" data-mode="risk" onclick="selectMode(this)"><div class="mode-icon">🛡️</div><div class="mode-name">تحليل المخاطر</div><div class="mode-desc">ما قد يسوء</div></div>
+        <div class="mode" data-mode="emotional" onclick="selectMode(this)"><div class="mode-icon">💡</div><div class="mode-name">منظور شخصي</div><div class="mode-desc">ما يناسبك</div></div>
+        <div class="mode" data-mode="fast" onclick="selectMode(this)"><div class="mode-icon">⚡</div><div class="mode-name">سريع ومباشر</div><div class="mode-desc">توصية مختصرة</div></div>
+      </div>
+    </div>
+    <button class="main-btn" id="analyzeBtn" onclick="analyze()"><span id="btnText">🔍 حلّل القرار الآن</span></button>
+    <div class="error-box" id="errorBox"></div>
+    <div id="resultArea"></div>
+    <div id="historyArea"></div>
+  </div>
+
+  <!-- ===== TAB 2: GOALS ===== -->
+  <div class="tab-content" id="tab-goals">
+    <div class="glass">
+      <div class="field-label">🏆 ما هو هدفك؟</div>
+      <textarea id="goalInput" placeholder="مثال: أريد تعلم البرمجة وبناء تطبيق&#10;مثال: أريد إنقاص ١٠ كيلو من وزني"></textarea>
+    </div>
+    <div class="glass">
+      <div class="field-label">📂 التصنيف</div>
+      <div class="goal-category">
+        <div class="cat-btn selected" data-cat="تطوير مهاري" onclick="selectCat(this)"><div class="cat-icon">💻</div><div class="cat-name">مهاري</div></div>
+        <div class="cat-btn" data-cat="صحة ولياقة" onclick="selectCat(this)"><div class="cat-icon">💪</div><div class="cat-name">صحة</div></div>
+        <div class="cat-btn" data-cat="مالي" onclick="selectCat(this)"><div class="cat-icon">💰</div><div class="cat-name">مالي</div></div>
+        <div class="cat-btn" data-cat="تعليمي" onclick="selectCat(this)"><div class="cat-icon">📚</div><div class="cat-name">تعليمي</div></div>
+        <div class="cat-btn" data-cat="علاقات اجتماعية" onclick="selectCat(this)"><div class="cat-icon">🤝</div><div class="cat-name">اجتماعي</div></div>
+        <div class="cat-btn" data-cat="إبداعي" onclick="selectCat(this)"><div class="cat-icon">🎨</div><div class="cat-name">إبداعي</div></div>
+      </div>
+    </div>
+    <div class="glass">
+      <div class="field-label">⏰ ساعاتك اليومية</div>
+      <select id="hoursPerDay">
+        <option value="0.5">نصف ساعة يومياً</option>
+        <option value="1" selected>ساعة واحدة يومياً</option>
+        <option value="2">ساعتان يومياً</option>
+        <option value="3">٣ ساعات يومياً</option>
+        <option value="4">٤+ ساعات يومياً</option>
+      </select>
+    </div>
+    <button class="main-btn" id="goalBtn" onclick="generatePlan()"><span id="goalBtnText">🚀 أنشئ خطة ١٢ أسبوع</span></button>
+    <div class="error-box" id="goalErrorBox"></div>
+    <div id="planArea"></div>
+  </div>
+
+  <!-- ===== TAB 3: WEEKLY PLANNER ===== -->
+  <div class="tab-content" id="tab-week">
+
+    <div class="glass" style="background:linear-gradient(135deg,rgba(106,247,212,.06),rgba(124,106,247,.04));border-color:rgba(106,247,212,.2)">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+        <span style="font-size:1.6rem">📅</span>
+        <div>
+          <div style="font-size:1rem;font-weight:800">مخطط الأسبوع</div>
+          <div style="font-size:.8rem;color:var(--muted)" id="weekDateRange"></div>
+        </div>
+      </div>
+      <div style="font-size:.82rem;color:rgba(255,255,255,.6)">دوّن مهامك وأنشطتك لكل يوم — اضغط على اليوم لتفتحه وتكتب فيه</div>
+    </div>
+
+    <div class="days-grid" id="daysGrid"></div>
+
+    <!-- FOCUS BUTTON -->
+    <div class="focus-section" style="margin-top:18px">
+      <div class="glass" style="background:linear-gradient(135deg,rgba(247,106,138,.06),rgba(255,154,92,.04));border-color:rgba(247,106,138,.2);margin-bottom:10px">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-size:1.8rem">😵‍💫</span>
+          <div>
+            <div style="font-size:.95rem;font-weight:800">تشتت ولا تعرف ماذا تفعل؟</div>
+            <div style="font-size:.78rem;color:var(--muted)">اضغط الزر وسأعطيك خطة عمل فورية</div>
+          </div>
+        </div>
+      </div>
+      <button class="focus-btn" id="focusBtn" onclick="getFocusPlan()">
+        <span style="font-size:1.3rem">🧠</span>
+        <span id="focusBtnText">ماذا أفعل الآن؟</span>
+      </button>
+      <div class="focus-result" id="focusResult"></div>
+    </div>
+
+  </div>
+
+  <div class="footer">Powered by <strong>assistant MD2</strong> × Claude AI</div>
+</div>
+
+<script>
+// ===== STATE =====
+let selectedMode = 'balanced';
+let selectedCat = 'تطوير مهاري';
+let decisions = JSON.parse(localStorage.getItem('md2_decisions')||'[]');
+let weekProgress = JSON.parse(localStorage.getItem('md2_progress')||'{}');
+let weekPlan = JSON.parse(localStorage.getItem('md2_week_plan')||'{}');
+
+const DAYS = [
+  {key:'sat', name:'السبت',   icon:'🌅', hint:'بداية الأسبوع'},
+  {key:'sun', name:'الأحد',   icon:'☀️', hint:'يوم العمل'},
+  {key:'mon', name:'الاثنين', icon:'💼', hint:'يوم العمل'},
+  {key:'tue', name:'الثلاثاء',icon:'🔥', hint:'يوم العمل'},
+  {key:'wed', name:'الأربعاء',icon:'⚡', hint:'منتصف الأسبوع'},
+  {key:'thu', name:'الخميس', icon:'🎯', hint:'آخر يوم العمل'},
+  {key:'fri', name:'الجمعة',  icon:'🌙', hint:'يوم الراحة'},
+];
+
+// ===== TABS =====
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach((t,i) => {
+    t.classList.toggle('active', ['decisions','goals','week'][i]===tab);
+  });
+  ['decisions','goals','week'].forEach(id => {
+    document.getElementById('tab-'+id).classList.toggle('active', id===tab);
+  });
+}
+
+// ===== DECISIONS =====
+const modePrompts = {
+  balanced:'قدم تحليلاً متوازناً يشمل الإيجابيات والسلبيات والاعتبارات ثم توصيتك.',
+  risk:'ركز على تحليل المخاطر مع كيفية التخفيف منها.',
+  emotional:'حلل من منظور شخصي مع مراعاة السعادة طويلة المدى.',
+  fast:'أعطِ توصية مباشرة مع أهم 3 أسباب فقط.'
+};
+function selectMode(el){document.querySelectorAll('.mode').forEach(m=>m.classList.remove('selected'));el.classList.add('selected');selectedMode=el.dataset.mode}
+function selectCat(el){document.querySelectorAll('.cat-btn').forEach(c=>c.classList.remove('selected'));el.classList.add('selected');selectedCat=el.dataset.cat}
+
+async function analyze() {
+  const q=document.getElementById('question').value.trim();
+  const ctx=document.getElementById('context').value.trim();
+  if(!q){showError('errorBox','⚠️ يرجى كتابة القرار أولاً');return}
+  const btn=document.getElementById('analyzeBtn'),btnText=document.getElementById('btnText');
+  btn.disabled=true;btnText.innerHTML='جاري التحليل <span class="spinner"></span>';
+  document.getElementById('errorBox').style.display='none';document.getElementById('resultArea').innerHTML='';
+  const prompt=`أنت مساعد تحليل قرارات. رد بـ JSON فقط:
+{"verdict":"yes","verdict_text":"نعم أنصح بذلك","score":72,"pros":["1","2","3"],"cons":["1","2","3"],"considerations":["1","2"],"recommendation":"توصية"}
+القيم الممكنة لـ verdict: yes أو no أو maybe
+القرار: ${q}${ctx?'\nالسياق: '+ctx:''}
+التوجيه: ${modePrompts[selectedMode]}`;
+  try {
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':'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','anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1200,messages:[{role:'user',content:prompt}]})});
+    const data=await res.json();
+    const r=JSON.parse(data.content[0].text.replace(/```json|```/g,'').trim());
+    renderDecision(r);saveDecision(q,r);
+  } catch(e){showError('errorBox','❌ حدث خطأ. تحقق من الاتصال.');}
+  finally{btn.disabled=false;btnText.innerHTML='🔍 حلّل القرار الآن'}
+}
+
+function renderDecision(r) {
+  const icons={yes:'✅',no:'❌',maybe:'🤔'};
+  const sc=r.verdict==='yes'?'#4ade80':r.verdict==='no'?'#f87171':'#fbbf24';
+  const C=2*Math.PI*26;
+  document.getElementById('resultArea').innerHTML=`
+    <div class="result-wrap">
+      <div class="result-top">
+        <div class="result-banner ${r.verdict}">
+          <div class="verdict-badge">
+            <div class="verdict-icon">${icons[r.verdict]}</div>
+            <div class="verdict-text"><h3 class="${r.verdict}">${r.verdict_text}</h3><p>بناءً على التحليل</p></div>
+          </div>
+          <div class="score-ring-wrap">
+            <div class="score-ring">
+              <svg width="60" height="60" viewBox="0 0 60 60">
+                <circle cx="30" cy="30" r="26" fill="none" stroke="rgba(255,255,255,.05)" stroke-width="5"/>
+                <circle id="sc" cx="30" cy="30" r="26" fill="none" stroke="${sc}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" style="transition:stroke-dashoffset 1.2s ease;filter:drop-shadow(0 0 4px ${sc})"/>
+              </svg>
+              <div class="score-ring-num">${r.score}%</div>
+            </div>
+            <div class="score-ring-label">التأييد</div>
+          </div>
+        </div>
+        <div class="score-bar-section"><div class="bar-track"><div class="bar-fill" id="bf" style="width:0%"></div></div><div class="bar-ticks"><span>ضد</span><span>محايد</span><span>مؤيد</span></div></div>
+        ${r.pros?.length?`<div class="points-section"><div class="section-head pros">✅ الإيجابيات</div>${r.pros.map(p=>`<div class="point-pill pro"><div class="pill-dot"></div>${p}</div>`).join('')}</div>`:''}
+        ${r.cons?.length?`<div class="points-section"><div class="section-head cons">❌ السلبيات</div>${r.cons.map(c=>`<div class="point-pill con"><div class="pill-dot"></div>${c}</div>`).join('')}</div>`:''}
+        ${r.considerations?.length?`<div class="points-section"><div class="section-head notes">💡 اعتبارات</div>${r.considerations.map(n=>`<div class="point-pill note"><div class="pill-dot"></div>${n}</div>`).join('')}</div>`:''}
+      </div>
+      <div class="rec-card"><div class="rec-label">📌 التوصية النهائية</div><div class="rec-text">${r.recommendation}</div></div>
+    </div>`;
+  setTimeout(()=>{const bf=document.getElementById('bf');if(bf)bf.style.width=r.score+'%';const sc2=document.getElementById('sc');if(sc2)sc2.style.strokeDashoffset=C*(1-r.score/100)},100);
+  document.getElementById('resultArea').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function saveDecision(q,r){decisions.unshift({q,verdict:r.verdict,verdict_text:r.verdict_text,date:new Date().toLocaleDateString('ar-SA')});if(decisions.length>10)decisions.pop();localStorage.setItem('md2_decisions',JSON.stringify(decisions));renderHistory()}
+
+function renderHistory(){
+  if(!decisions.length)return;
+  const icons={yes:'✅',no:'❌',maybe:'🤔'};
+  document.getElementById('historyArea').innerHTML=`<div class="history-wrap"><div class="history-title">🕐 القرارات السابقة (${decisions.length})</div>${decisions.map((d,i)=>`<div class="h-item" onclick="loadDecision(${i})"><div class="h-left"><div class="h-q">${d.q}</div><div class="h-date">${d.date}</div></div><div class="h-badge ${d.verdict}">${icons[d.verdict]} ${d.verdict_text}</div></div>`).join('')}</div>`;
+}
+
+function loadDecision(i){document.getElementById('question').value=decisions[i].q;switchTab('decisions');window.scrollTo({top:0,behavior:'smooth'})}
+
+// ===== GOALS =====
+async function generatePlan(){
+  const goal=document.getElementById('goalInput').value.trim();
+  const hours=document.getElementById('hoursPerDay').value;
+  if(!goal){showError('goalErrorBox','⚠️ يرجى كتابة هدفك أولاً');return}
+  const btn=document.getElementById('goalBtn'),btnText=document.getElementById('goalBtnText');
+  btn.disabled=true;btnText.innerHTML='جاري إنشاء خطتك <span class="spinner"></span>';
+  document.getElementById('goalErrorBox').style.display='none';document.getElementById('planArea').innerHTML='';
+  const prompt=`أنت مدرب أهداف. أنشئ خطة 12 أسبوع. رد بـ JSON فقط:
+{"goal_summary":"ملخص","total_hours":"عدد","success_indicator":"مؤشر النجاح","phases":[{"phase_num":1,"phase_name":"اسم","weeks":[{"week_num":1,"title":"عنوان","description":"وصف","tasks":["مهمة 1","مهمة 2"]}]}]}
+3 مراحل: 1-4 (تأسيس)، 5-8 (تطوير)، 9-12 (إتقان)
+الهدف: ${goal} | التصنيف: ${selectedCat} | الوقت: ${hours} ساعة/يوم`;
+  try {
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':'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','anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:2500,messages:[{role:'user',content:prompt}]})});
+    const data=await res.json();
+    const plan=JSON.parse(data.content[0].text.replace(/```json|```/g,'').trim());
+    renderPlan(plan,goal,hours);
+    localStorage.setItem('md2_current_plan',JSON.stringify({plan,goal,hours}));
+  } catch(e){showError('goalErrorBox','❌ حدث خطأ. تحقق من الاتصال.');}
+  finally{btn.disabled=false;btnText.innerHTML='🚀 أنشئ خطة ١٢ أسبوع'}
+}
+
+function renderPlan(plan,goal,hours){
+  const pKey='plan_'+btoa(encodeURIComponent(goal)).substring(0,20);
+  if(!weekProgress[pKey])weekProgress[pKey]={};
+  const done=Object.values(weekProgress[pKey]).filter(Boolean).length;
+  const pct=Math.round((done/12)*100);
+  const phCls=['phase-1','phase-2','phase-3'];const phIco=['🌱','🔥','🏆'];
+  const weeksHTML=plan.phases.map((ph,pi)=>`
+    <div class="phase-block ${phCls[pi]} open" id="ph${pi}">
+      <div class="phase-header" onclick="togglePhase(${pi})">
+        <span>${phIco[pi]}</span><div class="phase-badge">المرحلة ${ph.phase_num}</div>
+        <div class="phase-title">${ph.phase_name}</div><span class="phase-chevron">▼</span>
+      </div>
+      <div class="phase-weeks">${ph.weeks.map(w=>{
+        const wk='w'+w.week_num;const chk=weekProgress[pKey][wk]?'checked':'';
+        return`<div class="week-item"><input type="checkbox" class="week-check" ${chk} onchange="toggleWeek('${pKey}','${wk}',this)"><div class="week-num">أ${w.week_num}</div><div class="week-content"><div class="week-title">${w.title}</div><div class="week-desc">${w.description}</div>${w.tasks?.length?`<div class="week-tasks">${w.tasks.map(t=>`<div class="week-task">${t}</div>`).join('')}</div>`:''}</div></div>`;
+      }).join('')}</div>
+    </div>`).join('');
+  document.getElementById('planArea').innerHTML=`
+    <div class="plan-wrap">
+      <div class="plan-header"><div class="plan-goal-title">🎯 ${plan.goal_summary}</div><div class="plan-meta">${selectedCat} • ${hours} ساعة/يوم</div>
+        <div class="plan-stats"><div class="stat-box"><div class="stat-num">12</div><div class="stat-label">أسبوع</div></div><div class="stat-box"><div class="stat-num">${done}/12</div><div class="stat-label">مكتمل</div></div><div class="stat-box"><div class="stat-num">${pct}%</div><div class="stat-label">تقدم</div></div></div>
+      </div>
+      <div class="progress-section"><div class="progress-header"><div class="progress-title">📊 تقدمك</div><div class="progress-pct" id="progPct">${pct}%</div></div><div class="prog-track"><div class="prog-fill" id="progFill" style="width:${pct}%"></div></div></div>
+      <div class="weeks-grid">${weeksHTML}</div>
+      <div class="rec-card" style="margin-top:14px"><div class="rec-label">✨ مؤشر النجاح</div><div class="rec-text">${plan.success_indicator}</div></div>
+    </div>`;
+  document.getElementById('planArea').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function toggleWeek(pk,wk,cb){
+  if(!weekProgress[pk])weekProgress[pk]={};
+  weekProgress[pk][wk]=cb.checked;
+  localStorage.setItem('md2_progress',JSON.stringify(weekProgress));
+  const done=Object.values(weekProgress[pk]).filter(Boolean).length;
+  const pct=Math.round((done/12)*100);
+  const pf=document.getElementById('progFill');const pp=document.getElementById('progPct');
+  if(pf)pf.style.width=pct+'%';if(pp)pp.textContent=pct+'%';
+}
+
+function togglePhase(i){const b=document.getElementById('ph'+i);if(b)b.classList.toggle('open')}
+
+// ===== WEEKLY PLANNER =====
+function initWeekPlanner(){
+  const now=new Date();
+  const dayOfWeek=now.getDay(); // 0=sun
+  // Get Saturday of current week
+  const sat=new Date(now);
+  const diffToSat=dayOfWeek===6?0:-(dayOfWeek+1);
+  sat.setDate(now.getDate()+diffToSat);
+  const fri=new Date(sat);fri.setDate(sat.getDate()+6);
+  document.getElementById('weekDateRange').textContent=
+    sat.toLocaleDateString('ar-SA',{month:'short',day:'numeric'})+' — '+
+    fri.toLocaleDateString('ar-SA',{month:'short',day:'numeric',year:'numeric'});
+
+  // Today's day key
+  const todayKeys=['sun','mon','tue','wed','thu','fri','sat'];
+  const todayKey=todayKeys[dayOfWeek];
+
+  const grid=document.getElementById('daysGrid');
+  grid.innerHTML=DAYS.map((d,i)=>{
+    const isToday=d.key===todayKey;
+    const saved=weekPlan[d.key]||'';
+    const preview=saved?saved.substring(0,30)+(saved.length>30?'...':''):'';
+    return`
+      <div class="day-card${isToday?' today':''}" id="day-${d.key}">
+        <div class="day-header" onclick="toggleDay('${d.key}')">
+          <div class="day-icon">${d.icon}</div>
+          <div class="day-info">
+            <div class="day-name">${d.name} ${isToday?'<span class="today-badge">اليوم</span>':''}</div>
+            <div class="day-hint">${d.hint}</div>
+          </div>
+          <div class="day-preview" id="preview-${d.key}">${preview||'<span style="opacity:.4">لا توجد مهام</span>'}</div>
+        </div>
+        <div class="day-body">
+          <textarea class="day-textarea" id="ta-${d.key}" placeholder="اكتب مهامك وأنشطتك ليوم ${d.name}...&#10;مثال:&#10;- صلاة الفجر&#10;- تمرين ٣٠ دقيقة&#10;- دراسة ساعتين">${saved}</textarea>
+          <button class="save-day-btn" onclick="saveDay('${d.key}')">💾 حفظ</button>
+          <div class="saved-ok" id="ok-${d.key}">✅ تم الحفظ!</div>
+        </div>
+      </div>`;
+  }).join('');
+
+  // Open today by default
+  if(todayKey) toggleDay(todayKey);
+}
+
+function toggleDay(key){
+  const card=document.getElementById('day-'+key);
+  if(card)card.classList.toggle('open');
+}
+
+function saveDay(key){
+  const val=document.getElementById('ta-'+key).value;
+  weekPlan[key]=val;
+  localStorage.setItem('md2_week_plan',JSON.stringify(weekPlan));
+  // update preview
+  const prev=document.getElementById('preview-'+key);
+  if(prev)prev.innerHTML=val?val.substring(0,30)+(val.length>30?'...':''):'<span style="opacity:.4">لا توجد مهام</span>';
+  const ok=document.getElementById('ok-'+key);
+  if(ok){ok.style.display='block';setTimeout(()=>ok.style.display='none',2000)}
+}
+
+// ===== FOCUS PLAN =====
+async function getFocusPlan(){
+  const btn=document.getElementById('focusBtn');
+  const btnText=document.getElementById('focusBtnText');
+  const result=document.getElementById('focusResult');
+  btn.disabled=true;
+  btnText.innerHTML='جاري التفكير لك <span class="spinner"></span>';
+
+  // Gather context from week plan
+  const today=new Date();const todayKeys=['sun','mon','tue','wed','thu','fri','sat'];
+  const todayKey=todayKeys[today.getDay()];
+  const todayDay=DAYS.find(d=>d.key===todayKey);
+  const todayPlan=weekPlan[todayKey]||'';
+  const savedGoal=localStorage.getItem('md2_current_plan');
+  let goalContext='';
+  if(savedGoal){try{const {goal}=JSON.parse(savedGoal);goalContext=goal}catch(e){}}
+
+  const prompt=`أنت مدرب إنتاجية. الشخص يشعر بالتشتت ولا يعرف ماذا يفعل.
+اليوم: ${todayDay?.name||'اليوم'}
+مهام اليوم المخططة: ${todayPlan||'لا يوجد'}
+هدفه الحالي: ${goalContext||'لم يحدد هدفاً بعد'}
+
+أعطه خطة عمل فورية وعملية. رد بـ JSON فقط:
+{
+  "mood_read": "جملة قصيرة تصف وضعه الآن بتعاطف",
+  "actions": [
+    {"title": "اسم الخطوة", "detail": "وصف تفصيلي وعملي", "duration": "المدة"},
+    {"title": "اسم الخطوة", "detail": "وصف تفصيلي وعملي", "duration": "المدة"},
+    {"title": "اسم الخطوة", "detail": "وصف تفصيلي وعملي", "duration": "المدة"},
+    {"title": "اسم الخطوة", "detail": "وصف تفصيلي وعملي", "duration": "المدة"}
+  ],
+  "motivation": "جملة تحفيزية قوية ومخصصة له"
+}`;
+
+  try {
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':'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','anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})});
+    const data=await res.json();
+    const r=JSON.parse(data.content[0].text.replace(/```json|```/g,'').trim());
+    result.style.display='block';
+    result.innerHTML=`
+      <div class="focus-card">
+        <div class="focus-header">
+          <div class="focus-emoji">🧠</div>
+          <div class="focus-title">${r.mood_read}</div>
+        </div>
+        ${r.actions.map((a,i)=>`
+          <div class="focus-action">
+            <div class="action-num">${i+1}</div>
+            <div class="action-text">
+              <strong>${a.title} <span style="font-size:.75rem;color:var(--muted);font-weight:400">(${a.duration})</span></strong>
+              ${a.detail}
+            </div>
+          </div>`).join('')}
+        <div class="focus-motivation">💬 ${r.motivation}</div>
+      </div>`;
+    result.scrollIntoView({behavior:'smooth',block:'start'});
+  } catch(e){
+    result.style.display='block';
+    result.innerHTML='<div class="error-box" style="display:block">❌ حدث خطأ. تحقق من الاتصال.</div>';
+  }
+  finally{btn.disabled=false;btnText.innerHTML='🧠 ماذا أفعل الآن؟'}
+}
+
+// ===== UTILS =====
+function showError(id,msg){const el=document.getElementById(id);el.textContent=msg;el.style.display='block'}
+
+// ===== INIT =====
+renderHistory();
+initWeekPlanner();
+
+// Load saved plan
+const sp=localStorage.getItem('md2_current_plan');
+if(sp){try{const{plan,goal,hours}=JSON.parse(sp);renderPlan(plan,goal,hours)}catch(e){}}
+
+document.getElementById('question').addEventListener('keydown',e=>{if(e.ctrlKey&&e.key==='Enter')analyze()});
+</script>
+</body>
+</html>
